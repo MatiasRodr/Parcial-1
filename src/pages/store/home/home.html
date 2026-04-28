@@ -1,12 +1,56 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Carrito de Compras</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Store — Catálogo</title>
+    <link rel="stylesheet" href="../../../style.css">
 </head>
 <body>
-  <h1>Carrito de Compras</h1>
-  <p>Contenido del carrito de compras...</p>
+
+    <!-- HEADER -->
+    <header class="dashboard-header">
+        <h1>🍔 Food Store</h1>
+        <nav class="header-nav">
+            <a href="../cart/cart.html" class="btn-cart">
+                🛒 Carrito <span id="cart-badge" class="cart-badge">0</span>
+            </a>
+        </nav>
+    </header>
+
+    <!-- LAYOUT PRINCIPAL -->
+    <div class="store-layout">
+
+        <!-- SIDEBAR — categorías -->
+        <aside class="store-aside">
+            <h2>Categorías</h2>
+            <ul id="lista-categorias"></ul>
+        </aside>
+
+        <!-- MAIN — búsqueda y productos -->
+        <main class="store-main">
+
+            <!-- Barra de búsqueda -->
+            <div class="search-bar">
+                <input
+                    type="text"
+                    id="input-busqueda"
+                    placeholder="Buscar productos..."
+                    autocomplete="off"
+                >
+            </div>
+
+            <!-- Mensaje si no hay resultados -->
+            <p id="msg-sin-resultados" class="msg-sin-resultados">
+                No se encontraron productos.
+            </p>
+
+            <!-- Grilla de productos -->
+            <section id="contenedor-productos"></section>
+
+        </main>
+    </div>
+
+    <script type="module" src="./home.ts"></script>
 </body>
 </html>

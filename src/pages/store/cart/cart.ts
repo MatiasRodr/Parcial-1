@@ -1,64 +1,74 @@
-// Importamos las interfaces necesarias
-import type { CartItem, Product } from "../../../types/product";
+import type { CartItem } from "../../../types/product";
+import { getCart, calcularTotal, clearCart } from "../../../utils/cart";
 
-const CART_KEY = "cart"; // Variable para la clave del localStorage
+// =============================================
+// REFERENCIAS AL DOM
+// =============================================
+const listaCart = document.getElementById("lista-cart") as HTMLDivElement;
+const cartVacio = document.getElementById("cart-vacio") as HTMLDivElement;
+const cartContenido = document.getElementById("cart-contenido") as HTMLDivElement;
+const totalEl = document.getElementById("total") as HTMLSpanElement;
+const subtotalEl = document.getElementById("subtotal") as HTMLSpanElement;
+const btnVaciar = document.getElementById("btn-vaciar") as HTMLButtonElement;
 
-// Obtener todos los items del carrito
-export const getCart = (): CartItem[] => {
-    try{
-        const data = localStorage.getItem(CART_KEY);
-        return data ? (JSON.parse(data) as CartItem[]) : [];
-    } catch (error) {
-        console.error("Error al obtener el carrito:", error);
-        return [];
+// =============================================
+// RENDERIZAR ITEM DEL CARRITO
+// =============================================
+const renderItem = (item: CartItem): string => {
+    return `
+        <div class="cart-item">
+            <div class="cart-item-info">
+                <h3>${item.nombre}</h3>
+                <p>${item.descripcion}</p>
+            </div>
+            <div class="cart-item-detalle">
+                <span class="cart-item-cantidad">x${item.cantidad}</span>
+                <span class="cart-item-precio">
+                    $${(item.precio * item.cantidad).toLocaleString("es-AR")}
+                </span>
+            </div>
+        </div>
+    `;
+};
+
+// =============================================
+// RENDERIZAR CARRITO COMPLETO
+// =============================================
+const renderCart = (): void => {
+    const cart: CartItem[] = getCart();
+
+    // Carrito vacío
+    if (cart.length === 0) {
+        cartVacio.style.display = "flex";
+        cartContenido.style.display = "none";
+        return;
     }
+
+    // Carrito con productos
+    cartVacio.style.display = "none";
+    cartContenido.style.display = "grid";
+
+    // Renderizar cada item
+    listaCart.innerHTML = cart.map(renderItem).join("");
+
+    // Calcular y mostrar total
+    const total = calcularTotal(cart);
+    const totalFormateado = `$${total.toLocaleString("es-AR")}`;
+    subtotalEl.textContent = totalFormateado;
+    totalEl.textContent = totalFormateado;
 };
 
-
-// Guardar el carrito completo en localStorage
-const saveCart = (cart: CartItem[]): void => {
-    localStorage.setItem(CART_KEY, JSON.stringify(cart));
-}
-
-
-
-// Agregar un producto al carrito
-// Si ya existe, suma 1 a la cantidad en lugar de duplicarlo
-export const addToCart = (product: Product): void => {
-    const cart = getCart();
-
-    const itemExistente = cart.find((item) => item.id === product.id);
-
-    if (itemExistente) {
-        // Ya existe → solo sumamos cantidad
-        itemExistente.cantidad += 1;
-    } else {
-        // No existe → lo agregamos con cantidad 1
-        const nuevoItem: CartItem = {
-            ...product,  // spread: copia todas las props de Product
-            cantidad: 1,
-        };
-        cart.push(nuevoItem);
+// =============================================
+// VACIAR CARRITO
+// =============================================
+btnVaciar.addEventListener("click", () => {
+    if (confirm("¿Estás seguro que querés vaciar el carrito?")) {
+        clearCart();
+        renderCart();
     }
+});
 
-    saveCart(cart);
-};
-
-
-// Calcular el total del carrito
-export const calcularTotal = (cart: CartItem[]): number => {
-    return cart.reduce((total, item) => {
-        return total + item.precio * item.cantidad;
-    }, 0);
-};
-
-
-// Obtener la cantidad total de items (para el badge del carrito)
-export const getCantidadTotal = (): number => {
-    return getCart().reduce((total, item) => total + item.cantidad, 0);
-};
-
-// Vaciar el carrito completo
-export const clearCart = (): void => {
-    localStorage.removeItem(CART_KEY);
-};
+// =============================================
+// INICIALIZACIÓN
+// =============================================
+renderCart();

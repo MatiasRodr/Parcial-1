@@ -1,12 +1,59 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Carrito de Compras</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Store — Carrito</title>
+    <link rel="stylesheet" href="../../../style.css">
 </head>
 <body>
-  <h1>Carrito de Compras</h1>
-  <p>Contenido del carrito de compras...</p>
+
+    <!-- HEADER -->
+    <header class="dashboard-header">
+        <h1>🍔 Food Store</h1>
+        <nav class="header-nav">
+            <a href="../home/home.html" class="btn-volver">
+                ← Volver al catálogo
+            </a>
+        </nav>
+    </header>
+
+    <!-- CONTENIDO DEL CARRITO -->
+    <main class="cart-main">
+
+        <h2 class="cart-titulo">🛒 Mi Carrito</h2>
+
+        <!-- Mensaje carrito vacío -->
+        <div id="cart-vacio" class="cart-vacio">
+            <span>🛒</span>
+            <p>Tu carrito está vacío</p>
+            <a href="../home/home.html" class="btn-primary">Ver productos</a>
+        </div>
+
+        <!-- Lista de productos -->
+        <div id="cart-contenido" class="cart-contenido">
+
+            <div id="lista-cart"></div>
+
+            <!-- Resumen total -->
+            <div class="cart-resumen">
+                <div class="cart-resumen-fila">
+                    <span>Subtotal</span>
+                    <span id="subtotal">$0</span>
+                </div>
+                <div class="cart-resumen-fila total">
+                    <span>Total</span>
+                    <span id="total">$0</span>
+                </div>
+                <button id="btn-vaciar" class="btn-vaciar">
+                    🗑️ Vaciar carrito
+                </button>
+            </div>
+
+        </div>
+
+    </main>
+
+    <script type="module" src="./cart.ts"></script>
 </body>
 </html>
