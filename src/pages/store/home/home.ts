@@ -49,6 +49,7 @@ const renderProductos = (productos: Product[]): void => {
             article.classList.add("producto-agotado");
         }
 
+
         article.innerHTML = `
             <div class="producto-imagen">
                 <span class="producto-emoji">${getEmoji(producto.categorias[0]?.nombre)}</span>
@@ -70,6 +71,9 @@ const renderProductos = (productos: Product[]): void => {
                 </div>
             </div>
          `;
+
+
+        // Agregar evento al botón de agregar al carrito
         const btn = article.querySelector(".btn-agregar") as HTMLButtonElement;
         if (producto.disponible) {
             btn.addEventListener("click", () => {
@@ -78,17 +82,20 @@ const renderProductos = (productos: Product[]): void => {
                 mostrarFeedback(btn);
             });
         }
+
+        contenedorProductos.appendChild(article);
     });
+    
 };       
 
 
 // Feedback visual al agregar al carrito
 const mostrarFeedback = (btn: HTMLButtonElement): void => {
+    const textoOriginal = btn.textContent ?? "+ Agregar";
     btn.textContent = "✅ Agregado";
     btn.disabled = true;
-
     setTimeout(() => {
-        btn.textContent = "+ Agregar";
+        btn.textContent = textoOriginal;
         btn.disabled = false;
     }, 1000);
 };
@@ -109,7 +116,7 @@ const getEmoji = (categoria: string | undefined): string => {
 
 // Filtrar productos
 const filtrarProductos = (): void => {
-    const busqueda = inputBusqueda.value.toLowerCase();
+    const busqueda = inputBusqueda.value.trim().toLowerCase();
 
     let resultado = PRODUCTS;
 

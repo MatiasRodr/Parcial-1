@@ -1,5 +1,5 @@
 import type { CartItem } from "../../../types/product";
-import { getCart, calcularTotal, clearCart } from "../../../utils/cart";
+import { getCart, calcularTotal, clearCart, removeFromCart, updateQuantity } from "../../../utils/cart";
 
 // =============================================
 // REFERENCIAS AL DOM
@@ -16,16 +16,23 @@ const btnVaciar = document.getElementById("btn-vaciar") as HTMLButtonElement;
 // =============================================
 const renderItem = (item: CartItem): string => {
     return `
-        <div class="cart-item">
+        <div class="cart-item" data-id="${item.id}">
             <div class="cart-item-info">
                 <h3>${item.nombre}</h3>
-                <p>${item.descripcion}</p>
+                <p class="cart-item-precio-unit">$${item.precio.toLocaleString("es-AR")} c/u</p>
             </div>
             <div class="cart-item-detalle">
-                <span class="cart-item-cantidad">x${item.cantidad}</span>
+                <div class="cart-item-controles">
+                    <button class="btn-cantidad" data-action="restar" data-id="${item.id}">−</button>
+                    <span class="cart-item-cantidad">${item.cantidad}</span>
+                    <button class="btn-cantidad" data-action="sumar" data-id="${item.id}">+</button>
+                </div>
                 <span class="cart-item-precio">
                     $${(item.precio * item.cantidad).toLocaleString("es-AR")}
                 </span>
+                <button class="btn-eliminar" data-id="${item.id}" title="Eliminar producto">
+                    🗑️
+                </button>
             </div>
         </div>
     `;
@@ -37,25 +44,62 @@ const renderItem = (item: CartItem): string => {
 const renderCart = (): void => {
     const cart: CartItem[] = getCart();
 
-    // Carrito vacío
     if (cart.length === 0) {
         cartVacio.style.display = "flex";
         cartContenido.style.display = "none";
         return;
     }
 
-    // Carrito con productos
     cartVacio.style.display = "none";
     cartContenido.style.display = "grid";
 
-    // Renderizar cada item
     listaCart.innerHTML = cart.map(renderItem).join("");
 
-    // Calcular y mostrar total
     const total = calcularTotal(cart);
     const totalFormateado = `$${total.toLocaleString("es-AR")}`;
     subtotalEl.textContent = totalFormateado;
     totalEl.textContent = totalFormateado;
+
+    // Eventos de cantidad y eliminar con event delegation
+    listaCart.addEventListener("click", manejarEventos, { once: true });
+};
+
+// =============================================
+// MANEJAR EVENTOS DEL CARRITO
+// =============================================
+const manejarEventos = (e: MouseEvent): void => {
+    const target = e.target as HTMLElement;
+
+    // Botón eliminar
+    if (target.classList.contains("btn-eliminar")) {
+        const id = Number(target.dataset.id);
+        removeFromCart(id);
+        renderCart();
+        return;
+    }
+
+    // Botones de cantidad
+    if (target.classList.contains("btn-cantidad")) {
+        const id = Number(target.dataset.id);
+        const action = target.dataset.action;
+        const cart = getCart();
+        const item = cart.find((i) => i.id === id);
+
+        if (!item) return;
+
+        if (action === "sumar") {
+            updateQuantity(id, item.cantidad + 1);
+        } else if (action === "restar") {
+            if (item.cantidad === 1) {
+                // Si la cantidad llega a 0 eliminamos el producto
+                removeFromCart(id);
+            } else {
+                updateQuantity(id, item.cantidad - 1);
+            }
+        }
+
+        renderCart();
+    }
 };
 
 // =============================================
