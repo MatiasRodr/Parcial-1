@@ -1,3 +1,5 @@
+
+
 import type { CartItem } from "../../../types/product";
 import { getCart, calcularTotal, clearCart, removeFromCart, updateQuantity } from "../../../utils/cart";
 
@@ -39,6 +41,17 @@ const renderItem = (item: CartItem): string => {
 };
 
 // =============================================
+// ACTUALIZAR TOTALES
+// =============================================
+const actualizarTotales = (cart: CartItem[]): void => {
+    const total = calcularTotal(cart);
+    const totalFormateado = `$${total.toLocaleString("es-AR")}`;
+    subtotalEl.textContent = totalFormateado;
+    totalEl.textContent = totalFormateado;
+};
+
+
+// =============================================
 // RENDERIZAR CARRITO COMPLETO
 // =============================================
 const renderCart = (): void => {
@@ -55,19 +68,16 @@ const renderCart = (): void => {
 
     listaCart.innerHTML = cart.map(renderItem).join("");
 
-    const total = calcularTotal(cart);
-    const totalFormateado = `$${total.toLocaleString("es-AR")}`;
-    subtotalEl.textContent = totalFormateado;
-    totalEl.textContent = totalFormateado;
+    actualizarTotales(cart);
 
-    // Eventos de cantidad y eliminar con event delegation
-    listaCart.addEventListener("click", manejarEventos, { once: true });
+
 };
 
 // =============================================
-// MANEJAR EVENTOS DEL CARRITO
+// MANEJAR EVENTOS — event delegation en listaCart
 // =============================================
-const manejarEventos = (e: MouseEvent): void => {
+
+listaCart.addEventListener("click", (e: MouseEvent) => {
     const target = e.target as HTMLElement;
 
     // Botón eliminar
@@ -91,7 +101,6 @@ const manejarEventos = (e: MouseEvent): void => {
             updateQuantity(id, item.cantidad + 1);
         } else if (action === "restar") {
             if (item.cantidad === 1) {
-                // Si la cantidad llega a 0 eliminamos el producto
                 removeFromCart(id);
             } else {
                 updateQuantity(id, item.cantidad - 1);
@@ -100,7 +109,7 @@ const manejarEventos = (e: MouseEvent): void => {
 
         renderCart();
     }
-};
+});
 
 // =============================================
 // VACIAR CARRITO

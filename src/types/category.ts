@@ -5,4 +5,5 @@ export interface ICategory {
     createdAt: string;
     nombre: string;
     descripcion: string;
+    emoji?: string;        // Campo para representar la categoría con un emoji
 }

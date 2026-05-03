@@ -48,6 +48,22 @@ const categorias: ICategory[] = [
   },
 ];
 
+// Mapa de emojis por id de categoría
+const CATEGORY_EMOJIS: Record<number, string> = {
+    1: "🍕",  // Pizzas
+    2: "🍔",  // Hamburguesas
+    3: "🥤",  // Bebidas
+    4: "🍰",  // Postres
+    5: "🥟",  // Empanadas
+    6: "🥗",  // Ensaladas
+};
+
+// Asignar emojis a las categorías sin modificar el array original
+categorias.forEach((categoria) => {
+    categoria.emoji = CATEGORY_EMOJIS[categoria.id];
+});
+
+
 export const PRODUCTS: Product[] = [
   {
     id: 1,
@@ -295,6 +311,4 @@ export const PRODUCTS: Product[] = [
 export function getCategories(): ICategory[] {
   return categorias.filter((c) => !c.eliminado);
 }
-
-
 

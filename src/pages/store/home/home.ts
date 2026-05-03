@@ -52,7 +52,7 @@ const renderProductos = (productos: Product[]): void => {
 
         article.innerHTML = `
             <div class="producto-imagen">
-                <span class="producto-emoji">${getEmoji(producto.categorias[0]?.nombre)}</span>
+                <span class="producto-emoji">${producto.categorias[0]?.emoji ?? "🍽️"}</span>
                 ${!producto.disponible ? '<span class="badge-agotado">Sin stock</span>' : ""}
             </div>
             <div class="producto-body">
@@ -100,19 +100,6 @@ const mostrarFeedback = (btn: HTMLButtonElement): void => {
     }, 1000);
 };
 
-// Emeji Categoria
-const getEmoji = (categoria: string | undefined): string => {
-    const emojis: Record<string, string> = {
-        "Pizzas": "🍕",
-        "Hamburguesas": "🍔",
-        "Bebidas": "🥤",
-        "Postres": "🍰",
-        "Empanadas": "🥟",
-        "Ensaladas": "🥗",
-    };
-    return emojis[categoria ?? ""] || "🍽️";
-};
-
 
 // Filtrar productos
 const filtrarProductos = (): void => {
@@ -150,7 +137,7 @@ const renderCategorias = (): void => {
         const li = document.createElement("li");
         li.innerHTML = `
             <button class="btn-categoria" data-id="${categoria.id}">
-                ${getEmoji(categoria.nombre)} ${categoria.nombre}
+                ${categoria.emoji ?? "🍽️"} ${categoria.nombre}
             </button>
         `;      
         listaCategorias.appendChild(li);
